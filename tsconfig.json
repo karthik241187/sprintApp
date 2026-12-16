@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@pages/*": [
+        "pages/*"
+      ],
+      "@steps/*": [
+        "steps/*"
+      ]
+    }
+  },
+  "include": [
+    "playwright.config.ts",
+    "steps/**/*.ts",
+    "pages/**/*.ts",
+    ".features-gen/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

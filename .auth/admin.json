@@ -1,0 +1,18 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "sf_tasks",
+          "value": "[{\"id\":1,\"title\":\"Setup Playwright CI\",\"priority\":\"High\",\"done\":false},{\"id\":2,\"title\":\"Write POM classes\",\"priority\":\"Medium\",\"done\":true}]"
+        },
+        {
+          "name": "sf_user",
+          "value": "{\"email\":\"admin@sprintflow.io\",\"role\":\"admin\"}"
+        }
+      ]
+    }
+  ]
+}

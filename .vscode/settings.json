@@ -1,0 +1,9 @@
+{
+    "git.ignoreLimitWarning": true,
+    "cucumber.features": [
+        "features/**/*.feature"
+    ],
+    "cucumber.glue": [
+        "steps/**/*.ts"
+    ]
+}
