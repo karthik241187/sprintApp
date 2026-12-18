@@ -1,0 +1,79 @@
+name: SprintApp E2E & AI Triage
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  e2e-and-triage:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout sprintApp
+      - name: Checkout sprintApp
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies & Playwright browsers
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # 2. Run Playwright tests (ensure playwright.config.ts outputs test-results/playwright_report.json)
+      - name: Run Playwright E2E tests
+        id: playwright
+        continue-on-error: true
+        run: npx playwright test
+
+      - name: Upload Playwright JSON Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: test-results/playwright_report.json
+          if-no-files-found: ignore
+
+      # 3. Checkout pipelineTriageAgent ONLY if tests failed
+      - name: Checkout pipelineTriageAgent
+        if: steps.playwright.outcome == 'failure'
+        uses: actions/checkout@v4
+        with:
+          repository: karthik241187/pipelineTriageAgent
+          path: triage-agent
+          token: ${{ secrets.TRIAGE_REPO_TOKEN }} # Remove this line if pipelineTriageAgent is public
+
+      - name: Setup uv (Python)
+        if: steps.playwright.outcome == 'failure'
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Triage Agent dependencies
+        if: steps.playwright.outcome == 'failure'
+        working-directory: ./triage-agent
+        run: uv sync
+
+      - name: Run AI Failure Triage & Create Jira Bugs
+        if: steps.playwright.outcome == 'failure'
+        working-directory: ./triage-agent
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
+          JIRA_ISSUE_TYPE: ${{ secrets.JIRA_ISSUE_TYPE }}
+          JIRA_DRY_RUN: "false"
+        run: |
+          uv run python -m src.cli_triage \
+            --report ../test-results/playwright_report.json
+
+      # 4. Preserve failed CI build status
+      - name: Fail build if Playwright tests failed
+        if: steps.playwright.outcome == 'failure'
+        run: exit 1
